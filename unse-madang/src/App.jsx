@@ -132,6 +132,67 @@ function Monthly() {
   return <main className="wrap subpage monthly-page"><SectionHeading eyebrow="MONTHLY FORTUNE" title="2027년 월별 운세" description="달마다 달라지는 생활의 리듬을 살펴보고 계획에 참고해 보세요."/><div className="month-tabs">{monthNames.map((m,i)=><button key={m} className={selected===i?"month-tab active":"month-tab"} onClick={()=>setSelected(i)}>{m}</button>)}</div><section className="month-feature"><div className="month-number">{String(selected+1).padStart(2,"0")}<small>MONTH</small></div><div><span className="eyebrow">2027 · {monthNames[selected]}</span><h2>{monthNames[selected]}의 흐름</h2><p>{notes[selected]}</p><p className="month-tip"><strong>이달의 살펴볼 점</strong><br/>일정과 지출을 미리 점검하고, 중요한 선택은 충분히 비교한 뒤 결정하세요.</p></div></section><div className="month-list">{monthNames.map((m,i)=><button key={m} onClick={()=>setSelected(i)} className={selected===i?"month-list-item active":"month-list-item"}><span>{m}</span><span>{notes[i]}</span><ArrowRight size={16}/></button>)}</div></main>;
 }
 
+
+function ResultPage() {
+  const location = useActualLocation();
+  const navigate = useNavigate();
+  const birth = location.state;
+
+  const fortune = useMemo(() => {
+    if (!birth) return null;
+    return createFortune(birth);
+  }, [birth]);
+
+  if (!fortune) {
+    return <main className="wrap empty-state">
+      <h1>운세 정보가 없습니다.</h1>
+      <p>먼저 생년월일을 입력해 주세요.</p>
+      <button className="primary-button" onClick={() => navigate("/#fortune-form")}>신년운세 입력하기 <ArrowRight size={16}/></button>
+    </main>;
+  }
+
+  const birthText = `${birth.year}년 ${birth.month}월 ${birth.day}일`;
+  const calendarText = birth.calendar === "lunar" ? "음력" : "양력";
+  const hourText = birth.hour === "unknown" ? "태어난 시간 미입력" : "태어난 시간 입력";
+
+  return <main className="wrap subpage result-page">
+    <SectionHeading eyebrow="YOUR 2027 FORTUNE" title="2027년 나의 운세" description="입력한 생년월일을 바탕으로 정리한 한 해의 참고 운세입니다."/>
+    <section className="month-feature result-summary">
+      <div className="month-number">{fortune.total}<small>총운 점수</small></div>
+      <div>
+        <span className="eyebrow">丁未年 · 정미년 · {fortune.animal.name}</span>
+        <h2>{fortune.headline}</h2>
+        <p>{fortune.summary}</p>
+        <p className="month-tip"><strong>입력 정보</strong><br/>{birthText} · {calendarText} · {hourText}</p>
+      </div>
+    </section>
+    <section className="content-section">
+      <SectionHeading eyebrow="FOUR FORTUNE CATEGORIES" title="분야별 운세" description="각 점수는 참고용 콘텐츠이며 실제 미래를 예측하거나 보장하지 않습니다."/>
+      <div className="fortune-scores">
+        <ScoreBar label="재물운" score={fortune.scores.money}/>
+        <ScoreBar label="직장·사업운" score={fortune.scores.work}/>
+        <ScoreBar label="애정운" score={fortune.scores.love}/>
+        <ScoreBar label="건강운" score={fortune.scores.health}/>
+      </div>
+    </section>
+    <section className="month-feature">
+      <div><span className="eyebrow">2027 ADVICE</span><h2>올해의 조언</h2><p>{fortune.advice}</p></div>
+    </section>
+    <section className="content-section">
+      <SectionHeading eyebrow="MONTH BY MONTH" title="월별 흐름"/>
+      <div className="month-list">
+        {fortune.months.map(item => <div className="month-list-item" key={item.month}>
+          <strong>{item.month}월</strong><span>{item.note}</span><b>{item.score}점</b>
+        </div>)}
+      </div>
+    </section>
+    <div className="result-actions">
+      <button className="primary-button" onClick={() => navigate("/#fortune-form")}>다시 운세 보기 <ArrowRight size={16}/></button>
+      <Link to="/zodiac" className="text-link">띠별 운세도 살펴보기 <ArrowRight size={16}/></Link>
+    </div>
+  </main>;
+}
+
 export default function App() {
   return <><Header/><Routes><Route path="/" element={<Home/>}/><Route path="/result" element={<ResultPage/>}/><Route path="/zodiac" element={<Zodiac/>}/><Route path="/monthly" element={<Monthly/>}/><Route path="*" element={<main className="wrap empty-state"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/" className="text-link">첫 화면으로 돌아가기 <ArrowRight size={16}/></Link></main>}/></Routes><Footer/></>;
 }

@@ -5,6 +5,7 @@ import { createFortune, zodiacAnimals, monthNames, monthlyFortunes, monthRelatio
 import { buildShare } from "./share.js";
 import { SectionHeading, AdSlot, ScoreBar, ShareButtons, ShareSection, relationClass, FontSizeButton, ReadAloud, MoreLinks, useTitle } from "./ui.jsx";
 import { TodayPage, MatchPage, FamilyPage, CalendarPage } from "./pages.jsx";
+import { CardPage } from "./cardPage.jsx";
 
 const year = 2027;
 
@@ -25,6 +26,7 @@ function Header() {
         <NavLink to="/match" onClick={() => setOpen(false)}>띠 궁합</NavLink>
         <NavLink to="/family" onClick={() => setOpen(false)}>가족 운세</NavLink>
         <NavLink to="/calendar" onClick={() => setOpen(false)}>손 없는 날</NavLink>
+        <NavLink to="/card" className="nav-card" onClick={() => setOpen(false)}>💌 새해 카드</NavLink>
       </nav>
       <FontSizeButton/>
     </div>
@@ -36,7 +38,7 @@ function Footer() {
     <div className="footer-inner">
       <div className="footer-brand"><span className="brand-mark">運</span><div><strong>운세마당</strong><small>UNSE MADANG</small></div></div>
       <p>전통 운세 문화를 오늘의 언어로 살펴보는 운세 콘텐츠 서비스입니다.</p>
-      <div className="footer-links"><Link to="/">신년운세</Link><Link to="/today">오늘의 운세</Link><Link to="/zodiac">띠별운세</Link><Link to="/monthly">월별운세</Link><Link to="/match">띠 궁합</Link><Link to="/family">가족 운세</Link><Link to="/calendar">손 없는 날</Link><a href="mailto:hello@example.com">문의하기</a></div>
+      <div className="footer-links"><Link to="/">신년운세</Link><Link to="/today">오늘의 운세</Link><Link to="/zodiac">띠별운세</Link><Link to="/monthly">월별운세</Link><Link to="/match">띠 궁합</Link><Link to="/family">가족 운세</Link><Link to="/calendar">손 없는 날</Link><Link to="/card">새해 카드</Link><a href="mailto:hello@example.com">문의하기</a></div>
       <small className="copyright">© 2027 운세마당. All rights reserved.</small>
       <small className="disclaimer">운세 콘텐츠는 전통 문화와 오락·참고 목적으로 제공됩니다. 중요한 의료·법률·금융 결정의 근거로 사용하지 마세요.</small>
     </div>
@@ -92,7 +94,7 @@ function Home() {
         <span className="eyebrow">NEW YEAR FORTUNE · 2027</span>
         <h1>새로운 한 해,<br/><em>나의 운은</em> 어떨까요?</h1>
         <p>한 해의 흐름을 천천히 살펴보는 시간.<br/>운세마당에서 2027년의 이야기를 시작해 보세요.</p>
-        <div className="hero-links"><a href="#fortune-form" className="text-link">나의 운세 알아보기 <ArrowRight size={16}/></a><Link to="/today" className="today-pill">☀️ 오늘의 운세 바로 보기</Link></div>
+        <div className="hero-links"><a href="#fortune-form" className="text-link">나의 운세 알아보기 <ArrowRight size={16}/></a><Link to="/today" className="today-pill">☀️ 오늘의 운세 바로 보기</Link><Link to="/card" className="today-pill card-pill">💌 새해 인사 카드 만들기</Link></div>
         <div className="hero-caption"><span className="caption-line"></span>丁未年 · 정미년 · 붉은 양의 해</div>
       </div>
       <div className="hero-art" aria-label="한국 전통 산수화 분위기의 산과 달 장식">
@@ -101,6 +103,11 @@ function Home() {
         <span className="art-year">2027</span>
       </div>
     </section>
+    <section className="wrap card-banner-wrap"><Link to="/card" className="card-banner">
+      <span className="card-banner-emoji" aria-hidden="true">💌</span>
+      <span><strong>새해 인사, 카드 한 장으로 보내세요</strong><small>디자인 5종 · 인사말 12개 · 이름만 넣으면 카카오톡으로 바로 전송</small></span>
+      <span className="card-banner-go">카드 만들기 <ArrowRight size={18}/></span>
+    </Link></section>
     <section className="form-section" id="fortune-form"><div className="wrap form-layout">
       <div className="form-aside"><span className="eyebrow">YOUR YEAR, YOUR STORY</span><h2>나를 알아가는<br/>작은 시작</h2><p>생년월일을 바탕으로 올해의 주요 흐름과 분야별 운세를 정리해 드립니다.</p><div className="aside-note"><span>一</span><p>좋은 흐름은 살피고<br/>조심할 부분은 미리 돌아보세요.</p></div></div>
       <FortuneForm/>
@@ -324,5 +331,5 @@ function ScrollTop() {
 }
 
 export default function App() {
-  return <><ScrollTop/><Header/><Routes><Route path="/" element={<Home/>}/><Route path="/result" element={<ResultPage/>}/><Route path="/zodiac" element={<Zodiac/>}/><Route path="/monthly" element={<Monthly/>}/><Route path="/today" element={<TodayPage/>}/><Route path="/match" element={<MatchPage/>}/><Route path="/family" element={<FamilyPage/>}/><Route path="/calendar" element={<CalendarPage/>}/><Route path="*" element={<main className="wrap empty-state"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/" className="text-link">첫 화면으로 돌아가기 <ArrowRight size={16}/></Link></main>}/></Routes><Footer/></>;
+  return <><ScrollTop/><Header/><Routes><Route path="/" element={<Home/>}/><Route path="/result" element={<ResultPage/>}/><Route path="/zodiac" element={<Zodiac/>}/><Route path="/monthly" element={<Monthly/>}/><Route path="/today" element={<TodayPage/>}/><Route path="/match" element={<MatchPage/>}/><Route path="/family" element={<FamilyPage/>}/><Route path="/calendar" element={<CalendarPage/>}/><Route path="/card" element={<CardPage/>}/><Route path="*" element={<main className="wrap empty-state"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/" className="text-link">첫 화면으로 돌아가기 <ArrowRight size={16}/></Link></main>}/></Routes><Footer/></>;
 }

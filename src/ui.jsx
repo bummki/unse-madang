@@ -145,6 +145,7 @@ export function AnimalPicker({ value, onChange, label }) {
 
 /* ---- 다른 운세 바로가기 ---- */
 const MORE = [
+  { to: "/card", emoji: "💌", title: "새해 인사 카드", text: "이름만 넣으면 카톡으로 바로 전송" },
   { to: "/today", emoji: "☀️", title: "오늘의 운세", text: "매일 바뀌는 띠별 운세와 행운의 시간" },
   { to: "/match", emoji: "💞", title: "띠 궁합", text: "부부·자녀·사업 궁합을 점수로" },
   { to: "/family", emoji: "👨‍👩‍👧", title: "가족 운세", text: "온 가족 2027년 운세를 한 번에" },

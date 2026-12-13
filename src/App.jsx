@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Route, Routes, useNavigate, useLocation as useLocationHook } from "react-router-dom";
 import { ArrowRight, ChevronDown, Menu, X, CalendarDays, BookOpen, ScrollText } from "lucide-react";
 import { createFortune, zodiacAnimals, monthNames, monthlyFortunes, monthRelation, getAnimalMonths, getAgeText, categoryLabels, shareInfo } from "./data/fortune.js";
-import { buildShare, shareKakao, shareNative, copyLink, canNativeShare, loadKakao } from "./share.js";
+import { buildShare } from "./share.js";
+import { SectionHeading, AdSlot, ScoreBar, ShareButtons, ShareSection, relationClass, FontSizeButton, ReadAloud, MoreLinks, useTitle } from "./ui.jsx";
+import { TodayPage, MatchPage, FamilyPage, CalendarPage } from "./pages.jsx";
 
 const year = 2027;
 
@@ -17,11 +19,14 @@ function Header() {
       <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="메뉴 열기">{open ? <X/> : <Menu/>}</button>
       <nav className={open ? "main-nav is-open" : "main-nav"}>
         <NavLink to="/" end onClick={() => setOpen(false)}>신년운세</NavLink>
+        <NavLink to="/today" onClick={() => setOpen(false)}>오늘의 운세</NavLink>
         <NavLink to="/zodiac" onClick={() => setOpen(false)}>띠별운세</NavLink>
         <NavLink to="/monthly" onClick={() => setOpen(false)}>월별운세</NavLink>
-        <a href="#about" onClick={() => setOpen(false)}>운세마당 소개</a>
+        <NavLink to="/match" onClick={() => setOpen(false)}>띠 궁합</NavLink>
+        <NavLink to="/family" onClick={() => setOpen(false)}>가족 운세</NavLink>
+        <NavLink to="/calendar" onClick={() => setOpen(false)}>손 없는 날</NavLink>
       </nav>
-      <Link className="header-cta" to="/#fortune-form">무료 운세 보기 <ArrowRight size={15}/></Link>
+      <FontSizeButton/>
     </div>
   </header>;
 }
@@ -31,16 +36,13 @@ function Footer() {
     <div className="footer-inner">
       <div className="footer-brand"><span className="brand-mark">運</span><div><strong>운세마당</strong><small>UNSE MADANG</small></div></div>
       <p>전통 운세 문화를 오늘의 언어로 살펴보는 운세 콘텐츠 서비스입니다.</p>
-      <div className="footer-links"><Link to="/">신년운세</Link><Link to="/zodiac">띠별운세</Link><Link to="/monthly">월별운세</Link><a href="mailto:hello@example.com">문의하기</a></div>
+      <div className="footer-links"><Link to="/">신년운세</Link><Link to="/today">오늘의 운세</Link><Link to="/zodiac">띠별운세</Link><Link to="/monthly">월별운세</Link><Link to="/match">띠 궁합</Link><Link to="/family">가족 운세</Link><Link to="/calendar">손 없는 날</Link><a href="mailto:hello@example.com">문의하기</a></div>
       <small className="copyright">© 2027 운세마당. All rights reserved.</small>
       <small className="disclaimer">운세 콘텐츠는 전통 문화와 오락·참고 목적으로 제공됩니다. 중요한 의료·법률·금융 결정의 근거로 사용하지 마세요.</small>
     </div>
   </footer>;
 }
 
-function SectionHeading({ eyebrow, title, description }) {
-  return <div className="section-heading"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{description && <p>{description}</p>}</div>;
-}
 
 function FortuneForm() {
   const navigate = useNavigate();
@@ -83,13 +85,14 @@ function FortuneForm() {
 }
 
 function Home() {
+  useTitle(null);
   return <main>
     <section className="hero wrap">
       <div className="hero-copy">
         <span className="eyebrow">NEW YEAR FORTUNE · 2027</span>
         <h1>새로운 한 해,<br/><em>나의 운은</em> 어떨까요?</h1>
         <p>한 해의 흐름을 천천히 살펴보는 시간.<br/>운세마당에서 2027년의 이야기를 시작해 보세요.</p>
-        <a href="#fortune-form" className="text-link">나의 운세 알아보기 <ArrowRight size={16}/></a>
+        <div className="hero-links"><a href="#fortune-form" className="text-link">나의 운세 알아보기 <ArrowRight size={16}/></a><Link to="/today" className="today-pill">☀️ 오늘의 운세 바로 보기</Link></div>
         <div className="hero-caption"><span className="caption-line"></span>丁未年 · 정미년 · 붉은 양의 해</div>
       </div>
       <div className="hero-art" aria-label="한국 전통 산수화 분위기의 산과 달 장식">
@@ -103,11 +106,14 @@ function Home() {
       <FortuneForm/>
     </div></section>
     <section className="wrap content-section">
-      <SectionHeading eyebrow="2027 FORTUNE GUIDE" title="한 해의 흐름을 분야별로" description="궁금한 주제를 골라 2027년 운세 콘텐츠를 살펴보세요."/>
-      <div className="guide-grid">
-        <Link to="/monthly" className="guide-card"><span className="guide-number">01</span><CalendarDays/><h3>월별 운세</h3><p>1월부터 12월까지, 달마다 살펴보는 한 해의 흐름</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
-        <Link to="/zodiac" className="guide-card"><span className="guide-number">02</span><ScrollText/><h3>띠별 운세</h3><p>열두 띠가 전하는 2027년의 주요 키워드</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
-        <a href="#fortune-form" className="guide-card"><span className="guide-number">03</span><BookOpen/><h3>나의 종합운세</h3><p>재물·직장·애정·건강·학업·대인관계운과 월별 흐름까지</p><span className="guide-arrow"><ArrowRight size={17}/></span></a>
+      <SectionHeading eyebrow="2027 FORTUNE GUIDE" title="궁금한 운세를 골라 보세요" description="매일 보는 오늘의 운세부터 궁합, 가족 운세, 이사 좋은 날까지 한곳에서 확인하세요."/>
+      <div className="guide-grid six">
+        <Link to="/today" className="guide-card"><span className="guide-number">01 · 매일 새로</span><span className="guide-emoji">☀️</span><h3>오늘의 운세</h3><p>일진으로 보는 띠별 하루 운세와 행운의 시간</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
+        <Link to="/match" className="guide-card"><span className="guide-number">02</span><span className="guide-emoji">💞</span><h3>띠 궁합</h3><p>부부·자녀·사업 궁합을 점수로 확인</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
+        <Link to="/family" className="guide-card"><span className="guide-number">03</span><span className="guide-emoji">👨‍👩‍👧</span><h3>가족 운세</h3><p>온 가족 2027년 운세와 함께 좋은 달</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
+        <Link to="/calendar" className="guide-card"><span className="guide-number">04</span><span className="guide-emoji">📅</span><h3>손 없는 날 달력</h3><p>2027년 이사·개업 좋은 날과 음력 날짜</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
+        <Link to="/monthly" className="guide-card"><span className="guide-number">05</span><CalendarDays/><h3>월별 운세</h3><p>1월부터 12월까지, 달마다 살펴보는 한 해의 흐름</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
+        <Link to="/zodiac" className="guide-card"><span className="guide-number">06</span><ScrollText/><h3>띠별 운세</h3><p>열두 띠가 전하는 2027년의 주요 키워드</p><span className="guide-arrow"><ArrowRight size={17}/></span></Link>
       </div>
     </section>
     <div className="wrap"><AdSlot type="display"/></div>
@@ -116,90 +122,9 @@ function Home() {
   </main>;
 }
 
-/* ---- Google AdSense 광고 칸 ---- */
-const AD_CLIENT = "ca-pub-2695727848475573";
-const AD_SLOTS = { display: "3016307779", inarticle: "8053012033" };
-
-function AdSlot({ type = "display", className = "" }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || el.dataset.adPushed) return;
-    el.dataset.adPushed = "1";
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* 광고 차단 등 */ }
-  }, []);
-  const attrs = type === "inarticle"
-    ? { "data-ad-layout": "in-article", "data-ad-format": "fluid" }
-    : { "data-ad-format": "auto", "data-full-width-responsive": "true" };
-  return <aside className={`ad-wrap ${className}`} aria-label="광고">
-    <span className="ad-label">광고</span>
-    <ins ref={ref} className="adsbygoogle" style={{ display: "block", textAlign: type === "inarticle" ? "center" : undefined }}
-      data-ad-client={AD_CLIENT} data-ad-slot={AD_SLOTS[type]} {...attrs}/>
-  </aside>;
-}
-
-function ScoreBar({ label, score }) {
-  return <div className="score-row"><div className="score-label"><span>{label}</span><strong>{score}<small>점</small></strong></div><div className="score-track"><span style={{width:`${score}%`}}/></div></div>;
-}
-
-
-function useShareActions() {
-  const [msg, setMsg] = useState("");
-  useEffect(() => { loadKakao(); }, []);
-  const flash = (t) => { setMsg(t); window.clearTimeout(flash.t); flash.t = window.setTimeout(() => setMsg(""), 4500); };
-  const report = (r) => {
-    if (r === "copied") flash("링크를 복사했어요. 카카오톡 대화창에 길게 눌러 '붙여넣기' 하세요.");
-    else if (r === "failed") flash("복사가 되지 않았어요. 화면 위 주소창의 주소를 직접 복사해 주세요.");
-  };
-  return {
-    msg,
-    kakao: async (d) => report(await shareKakao(d)),
-    native: async (d) => report(await shareNative(d)),
-    copy: async (d) => report((await copyLink(d)) ? "copied" : "failed")
-  };
-}
-
-function ShareButtons({ data, compact }) {
-  const act = useShareActions();
-  return <div className={compact ? "share-buttons compact" : "share-buttons"}>
-    <button type="button" className="kakao-button" onClick={() => act.kakao(data)}><span className="kakao-icon" aria-hidden="true">💬</span>카카오톡으로 보내기</button>
-    {!compact && canNativeShare() && <button type="button" className="share-sub" onClick={() => act.native(data)}>📱 다른 앱으로 보내기</button>}
-    {!compact && <button type="button" className="share-sub" onClick={() => act.copy(data)}>🔗 링크 복사하기</button>}
-    {act.msg && <p className="share-msg" role="status">{act.msg}</p>}
-  </div>;
-}
-
-function ShareSection({ initialIndex = null, personal = null, title = "가족·친구에게 운세 선물하기", lead }) {
-  const [sel, setSel] = useState(initialIndex);
-  const isPersonal = personal && sel === initialIndex;
-  const data = buildShare(sel, isPersonal ? personal : null);
-  const preview = sel === null ? "/share/og/main.jpg" : `/share/kakao/${shareInfo[sel].slug}.jpg`;
-  return <section className="share-section" aria-label="운세 공유하기">
-    <div className="share-head">
-      <span className="eyebrow">SHARE · 카카오톡 공유</span>
-      <h2>{title}</h2>
-      <p>{lead || "보내고 싶은 분의 띠를 누르면, 그 띠의 운세 카드가 카카오톡으로 전송됩니다."}</p>
-    </div>
-    <div className="share-chips" role="group" aria-label="공유할 띠 선택">
-      {shareInfo.map((s, i) => <button type="button" key={s.slug} className={sel === i ? "share-chip active" : "share-chip"} onClick={() => setSel(i)} aria-pressed={sel === i}><span>{s.emoji}</span>{zodiacAnimals[i].name}</button>)}
-    </div>
-    <div className="share-body">
-      <figure className={sel === null ? "share-preview wide" : "share-preview"}>
-        <img src={preview} alt={sel === null ? "운세마당 공유 이미지" : `${zodiacAnimals[sel].name} 운세 공유 이미지`} loading="lazy"/>
-        <figcaption>이렇게 보내져요</figcaption>
-      </figure>
-      <div className="share-side">
-        <p className="share-title">{data.title}</p>
-        <p className="share-text">{data.text}</p>
-        <ShareButtons data={data}/>
-      </div>
-    </div>
-  </section>;
-}
-
-const relationClass = (type) => type === "good" ? "rel-badge good" : type === "caution" ? "rel-badge caution" : type === "self" ? "rel-badge self" : "rel-badge";
 
 function ResultPage() {
+  useTitle("나의 2027년 신년운세 결과");
   const location = useLocationHook();
   const navigate = useNavigate();
   const input = location.state;
@@ -217,6 +142,7 @@ function ResultPage() {
       <p>{calLabel} {input.year}년 {input.month}월 {input.day}일생 · {f.ganji.name}년 {f.animal.name}{f.hourInfo ? ` · ${f.hourInfo.name}` : ""}</p>
       <h1>{f.headline}</h1>
       <p className="result-lead">{f.summaryParts[0]}</p>
+      <div className="result-listen"><ReadAloud label="내 운세 소리로 듣기" text={() => [f.headline, f.summaryParts[0], f.summaryParts[1], "상반기. " + f.firstHalf, "하반기. " + f.secondHalf, ...Object.entries(categoryLabels).map(([k, l]) => `${l} ${f.scores[k]}점. ${f.details[k].join(" ")}`)].join(" ")}/></div>
       {f.zodiacShifted && <p className="result-note">※ 양력 입춘(2월 4일 무렵) 이전 출생으로 {f.zodiacYear}년 {f.animal.name} 기준으로 풀이했습니다.</p>}
     </section>
 
@@ -303,6 +229,8 @@ function ResultPage() {
       </ol>
     </section>
 
+    <MoreLinks exclude={["/"]}/>
+
     <div className="result-actions">
       <button className="primary-button" onClick={() => navigate("/zodiac")}>띠별 운세 더 보기 <ArrowRight size={16}/></button>
       <button className="secondary-button" onClick={() => navigate("/monthly")}>월별 운세 보기</button>
@@ -326,6 +254,7 @@ function ZodiacCard({ a, i, defaultOpen }) {
     <p>{a.summary}</p>
     <button className="zodiac-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "접기" : "자세히 보기"} <ChevronDown size={14}/></button>
     {open && <div className="zodiac-detail">
+      <ReadAloud text={`${a.name} 2027년 운세. ${a.summary} ${a.relation.text} 상반기. ${a.firstHalf} 하반기. ${a.secondHalf} 재물운. ${a.money} 직장운. ${a.work} 애정운. ${a.love} 건강운. ${a.health}`}/>
       <span>정미년과의 관계</span><p>{a.relation.text}</p>
       <span>상반기</span><p>{a.firstHalf}</p>
       <span>하반기</span><p>{a.secondHalf}</p>
@@ -345,12 +274,14 @@ function ZodiacCard({ a, i, defaultOpen }) {
 }
 
 function Zodiac() {
+  useTitle("2027년 띠별 운세");
   const { hash } = useLocationHook();
   const target = hash ? shareInfo.findIndex(s => `#${s.slug}` === hash) : -1;
   return <main className="wrap subpage"><SectionHeading eyebrow="TWELVE ZODIAC SIGNS" title="2027년 띠별 운세" description="정미년(丁未年)과 열두 띠의 합·충 관계를 바탕으로 한 해의 흐름을 살펴보세요. 카드를 눌러 분야별·출생연도별 운세를 확인할 수 있습니다."/><div className="zodiac-grid">{zodiacAnimals.map((a,i)=>[<ZodiacCard key={a.name} a={a} i={i} defaultOpen={i===target}/>, i===5 && <AdSlot key="ad-mid" type="display" className="ad-in-grid"/>])}</div><AdSlot type="inarticle"/><ShareSection initialIndex={target >= 0 ? target : null}/><p className="zodiac-footnote">띠는 전통적으로 입춘(양력 2월 4일 무렵)을 기준으로 바뀝니다. 1월~2월 초 출생이라면 전년도 띠를 함께 확인해 보세요.</p></main>;
 }
 
 function Monthly() {
+  useTitle("2027년 월별 운세");
   const [selected, setSelected] = useState(0);
   const m = monthlyFortunes[selected];
   const goodAnimals = zodiacAnimals.filter((_, i) => monthRelation(i, m.month)?.type === "good").map(a => a.name);
@@ -363,6 +294,7 @@ function Monthly() {
         <span className="eyebrow">2027 · {m.month}월 · {m.theme}</span>
         <h2>{m.month}월의 흐름</h2>
         <p>{m.overview}</p>
+        <ReadAloud text={`2027년 ${m.month}월 운세. ${m.overview} 일과 직장. ${m.work} 재물. ${m.money} 애정과 관계. ${m.love} 건강. ${m.health} 이달의 실천. ${m.tip}`}/>
         <div className="month-cats">
           <div><strong>일·직장</strong><p>{m.work}</p></div>
           <div><strong>재물</strong><p>{m.money}</p></div>
@@ -392,5 +324,5 @@ function ScrollTop() {
 }
 
 export default function App() {
-  return <><ScrollTop/><Header/><Routes><Route path="/" element={<Home/>}/><Route path="/result" element={<ResultPage/>}/><Route path="/zodiac" element={<Zodiac/>}/><Route path="/monthly" element={<Monthly/>}/><Route path="*" element={<main className="wrap empty-state"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/" className="text-link">첫 화면으로 돌아가기 <ArrowRight size={16}/></Link></main>}/></Routes><Footer/></>;
+  return <><ScrollTop/><Header/><Routes><Route path="/" element={<Home/>}/><Route path="/result" element={<ResultPage/>}/><Route path="/zodiac" element={<Zodiac/>}/><Route path="/monthly" element={<Monthly/>}/><Route path="/today" element={<TodayPage/>}/><Route path="/match" element={<MatchPage/>}/><Route path="/family" element={<FamilyPage/>}/><Route path="/calendar" element={<CalendarPage/>}/><Route path="*" element={<main className="wrap empty-state"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/" className="text-link">첫 화면으로 돌아가기 <ArrowRight size={16}/></Link></main>}/></Routes><Footer/></>;
 }

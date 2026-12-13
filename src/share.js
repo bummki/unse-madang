@@ -113,3 +113,17 @@ export async function shareKakao(d) {
   }
   return shareNative(d);
 }
+
+/** 새 페이지용 공유 데이터. index가 있으면 그 띠 이미지, 없으면 대표 이미지 */
+export function buildCustomShare({ index = null, title, text, path = "/", button = "운세 보러 가기" }) {
+  const origin = window.location.origin;
+  const hasAnimal = index !== null && index !== undefined;
+  return {
+    title, text,
+    url: `${origin}${path}`,
+    image: hasAnimal ? `${origin}/share/kakao/${shareInfo[index].slug}.jpg` : `${origin}/share/og/main.jpg`,
+    imageWidth: hasAnimal ? 800 : 1200,
+    imageHeight: hasAnimal ? 800 : 630,
+    button
+  };
+}

@@ -105,7 +105,7 @@ function Home() {
     </section>
     <section className="wrap card-banner-wrap"><Link to="/card" className="card-banner">
       <span className="card-banner-emoji" aria-hidden="true">💌</span>
-      <span><strong>새해 인사, 카드 한 장으로 보내세요</strong><small>장미·황금 복·소나무와 학 등 디자인 11종 · 이름만 넣으면 카톡으로 바로 전송</small></span>
+      <span><strong>새해 인사, 카드 한 장으로 보내세요</strong><small>장미·황금 복·네이비 골드 등 디자인 17종 · 이름만 넣으면 카톡으로 바로 전송</small></span>
       <span className="card-banner-go">카드 만들기 <ArrowRight size={18}/></span>
     </Link></section>
     <section className="form-section" id="fortune-form"><div className="wrap form-layout">

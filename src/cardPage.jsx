@@ -59,6 +59,8 @@ export function CardPage() {
   const [state, setState] = useState(initial);
   const [group, setGroup] = useState((initial.preset || "elder-0").split("-")[0]);
   const [msg, setMsg] = useState("");
+  const [mini, setMini] = useState(false);
+  const [zoom, setZoom] = useState(null);
   const canvasRef = useRef(null);
   useTitle(isView ? "새해 인사 카드가 도착했어요" : "2027 새해 인사 카드 만들기");
 
@@ -101,17 +103,24 @@ export function CardPage() {
   const currentGroup = MESSAGE_GROUPS.find(g => g.id === group) || MESSAGE_GROUPS[0];
 
   return <main className="wrap subpage card-page">
-    <SectionHeading eyebrow="NEW YEAR GREETING CARD" title="2027 새해 인사 카드 만들기" description="디자인 11종과 인사말을 고르고 이름만 넣으면 끝! 카카오톡으로 바로 보내거나 사진으로 저장할 수 있어요."/>
+    <SectionHeading eyebrow="NEW YEAR GREETING CARD" title="2027 새해 인사 카드 만들기" description="디자인 17종과 인사말을 고르고 이름만 넣으면 끝! 카카오톡으로 바로 보내거나 사진으로 저장할 수 있어요."/>
     <div className="card-layout">
-      <div className="card-preview">
-        <CardCanvas state={state} message={message} onReady={(c) => { canvasRef.current = c; }}/>
-        <p className="card-preview-note">미리보기 · 실제로 보내질 카드입니다</p>
+      <div className={mini ? "card-preview mini" : "card-preview"}>
+        <button type="button" className="card-canvas-btn" onClick={() => canvasRef.current && setZoom(canvasRef.current.toDataURL("image/jpeg", 0.9))} aria-label="카드 크게 보기">
+          <CardCanvas state={state} message={message} onReady={(c) => { canvasRef.current = c; }}/>
+        </button>
+        <div className="card-preview-side">
+          <p className="card-preview-note">미리보기 · 실제로 보내질 카드입니다</p>
+          <p className="card-preview-tip">아래에서 고르면 바로 바뀌어요</p>
+          <button type="button" className="mini-btn" onClick={() => canvasRef.current && setZoom(canvasRef.current.toDataURL("image/jpeg", 0.9))}>🔍 크게 보기</button>
+          <button type="button" className="mini-btn ghost" onClick={() => setMini(m => !m)}>{mini ? "⬇ 미리보기 펼치기" : "⬆ 미리보기 접기"}</button>
+        </div>
       </div>
 
       <div className="card-controls">
         <section className="card-step">
           <h3><span>1</span>디자인 고르기</h3>
-          {[["화사한 디자인", TEMPLATES.slice(0, 6)], ["단아한 디자인", TEMPLATES.slice(6)]].map(([label, list]) => <div key={label} className="tpl-group">
+          {[["화사한 디자인", TEMPLATES.slice(0, 6)], ["고급스러운 디자인 · 백화점 카드 스타일", TEMPLATES.slice(6, 12)], ["단아한 디자인", TEMPLATES.slice(12)]].map(([label, list]) => <div key={label} className="tpl-group">
             <p className="tpl-group-label">{label}</p>
             <div className="tpl-grid">{list.map(t => <button type="button" key={t.id} className={state.tpl === t.id ? "tpl-chip active" : "tpl-chip"} onClick={() => set("tpl", t.id)} aria-pressed={state.tpl === t.id}>
               {t.hot && <span className="tpl-hot">인기</span>}
@@ -145,7 +154,6 @@ export function CardPage() {
             <button type="button" className="share-sub" onClick={sendImage}>🖼️ {canNativeShare() ? "사진으로 보내기" : "사진 파일로 받기"}</button>
             <button type="button" className="share-sub" onClick={saveImage}>💾 사진 저장하기</button>
             <button type="button" className="share-sub" onClick={copy}>🔗 링크 복사하기</button>
-            {msg && <p className="share-msg" role="status">{msg}</p>}
           </div>
         </section>
       </div>
@@ -153,5 +161,16 @@ export function CardPage() {
 
     <AdSlot type="display"/>
     <MoreLinks exclude={["/card"]}/>
+
+    <div className="card-sendbar" role="region" aria-label="카드 보내기">
+      <button type="button" className="kakao-button" onClick={sendKakao}>💬 카톡으로 보내기</button>
+      <button type="button" className="share-sub" onClick={sendImage}>🖼️ 사진으로</button>
+    </div>
+    {msg && <p className="share-msg floating" role="status">{msg}</p>}
+
+    {zoom && <div className="card-zoom" role="dialog" aria-modal="true" aria-label="카드 크게 보기" onClick={() => setZoom(null)}>
+      <img src={zoom} alt="새해 인사 카드 크게 보기"/>
+      <button type="button" className="share-sub" onClick={() => setZoom(null)}>✕ 닫기</button>
+    </div>}
   </main>;
 }

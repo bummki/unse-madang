@@ -39,7 +39,7 @@ shareInfo.forEach((s, i) => {
   fs.writeFileSync(path.join(outDir, `${s.slug}.html`), html);
 });
 // 새해 카드 공유 링크 (/c/<디자인>?…) — 받는 사람이 열면 카드 보기 화면으로 이동
-const cardTpls = ["rose", "gold", "crane", "field", "lotus", "glitter", "red", "sunrise", "bok", "plum", "animal"];
+const cardTpls = ["rose", "gold", "crane", "field", "lotus", "glitter", "navy", "ivory", "emerald", "wine", "marble", "hanji", "red", "sunrise", "bok", "plum", "animal"];
 const cOut = path.join(root, "public", "c");
 fs.mkdirSync(cOut, { recursive: true });
 cardTpls.forEach((t) => {

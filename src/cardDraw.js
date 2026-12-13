@@ -11,6 +11,12 @@ export const TEMPLATES = [
   { id: "field", name: "꽃밭 아침", desc: "파란 하늘 튤립 꽃밭" },
   { id: "lotus", name: "연꽃", desc: "맑은 연못의 연꽃" },
   { id: "glitter", name: "보라 반짝이", desc: "보석처럼 빛나는 인사" },
+  { id: "navy", name: "네이비 골드", desc: "금박 테두리의 품격", luxe: true },
+  { id: "ivory", name: "아이보리 금박", desc: "고급 종이에 금박", luxe: true },
+  { id: "emerald", name: "에메랄드", desc: "아르데코 금빛 부채", luxe: true },
+  { id: "wine", name: "와인 리본", desc: "선물 상자 같은 리본", luxe: true },
+  { id: "marble", name: "화이트 마블", desc: "대리석과 로즈골드", luxe: true },
+  { id: "hanji", name: "한지와 단청", desc: "전통 문양의 기품", luxe: true },
   { id: "red", name: "붉은 양의 해", desc: "금빛 테두리와 해·산" },
   { id: "sunrise", name: "새해 일출", desc: "바다 위로 떠오르는 해" },
   { id: "bok", name: "복주머니", desc: "복(福)을 담은 주머니" },
@@ -292,8 +298,164 @@ const NEW_BG = {
   }
 };
 
+
+/* ---------------- 백화점풍 고급 디자인 ---------------- */
+const FOIL = ["#a8781f", "#e9cf7a", "#fff3c4", "#c9a13d", "#8a6416"];
+function foil(ctx, x0, y0, x1, y1, stops = FOIL) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g;
+}
+function grain(ctx, seed, color, n = 9000) {
+  const r = seeded(seed); ctx.fillStyle = color;
+  for (let i = 0; i < n; i++) ctx.fillRect(r() * CARD_W, r() * CARD_H, 1.4, 1.4);
+}
+function foilFrame(ctx, stroke, inset = 44) {
+  const W = CARD_W, H = CARD_H;
+  ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+  ctx.lineWidth = 1.5; ctx.strokeRect(inset + 14, inset + 14, W - inset * 2 - 28, H - inset * 2 - 28);
+  const L = 70, o = inset + 14;
+  [[o, o, 1, 1], [W - o, o, -1, 1], [o, H - o, 1, -1], [W - o, H - o, -1, -1]].forEach(([x, y, sx, sy]) => {
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + sx * 10, y + sy * L); ctx.lineTo(x + sx * 10, y + sy * 10); ctx.lineTo(x + sx * L, y + sy * 10); ctx.stroke();
+    ctx.fillStyle = stroke; ctx.save(); ctx.translate(x + sx * 24, y + sy * 24); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+  });
+}
+function sprig(ctx, x, y, dir, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + dir * 60, y - 6, x + dir * 120, y + 4); ctx.stroke();
+  for (let i = 1; i <= 5; i++) { const px = x + dir * i * 22, py = y - 2 + i * 0.5; leaf(ctx, px, py, 22, dir > 0 ? -0.7 : Math.PI + 0.7, color); leaf(ctx, px, py, 20, dir > 0 ? 0.6 : Math.PI - 0.6, color); }
+}
+function medallion(ctx, cx, cy, r, stroke, text, textFill) {
+  ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, r - 9, 0, Math.PI * 2); ctx.stroke();
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); ctx.lineTo(cx + Math.cos(a) * (r + 14), cy + Math.sin(a) * (r + 14)); ctx.stroke(); }
+  ctx.fillStyle = textFill; ctx.font = `700 ${r * 0.62}px ${SERIF}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, cx, cy + 3);
+}
+function divider(ctx, cx, y, w, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - w, y); ctx.lineTo(cx - 16, y); ctx.moveTo(cx + 16, y); ctx.lineTo(cx + w, y); ctx.stroke();
+  ctx.fillStyle = color; ctx.save(); ctx.translate(cx, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-7, -7, 14, 14); ctx.restore();
+}
+function dancheongBand(ctx, y, h) {
+  const cols = ["#2e7d5b", "#b3261e", "#1f4e8c", "#e0b040", "#f4ead6"];
+  ctx.fillStyle = "#2e7d5b"; ctx.fillRect(60, y, CARD_W - 120, h);
+  const unit = 60;
+  for (let x = 60; x < CARD_W - 60; x += unit) {
+    ctx.fillStyle = cols[1]; ctx.beginPath(); ctx.moveTo(x, y + h / 2); ctx.lineTo(x + unit / 2, y + 4); ctx.lineTo(x + unit, y + h / 2); ctx.lineTo(x + unit / 2, y + h - 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = cols[3]; ctx.beginPath(); ctx.arc(x + unit / 2, y + h / 2, h * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cols[2]; ctx.beginPath(); ctx.arc(x + unit / 2, y + h / 2, h * 0.1, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = cols[4]; ctx.fillRect(60, y - 5, CARD_W - 120, 4); ctx.fillRect(60, y + h + 1, CARD_W - 120, 4);
+}
+
+const LUXE_BG = {
+  navy(ctx) {
+    const W = CARD_W, H = CARD_H;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0d1b36"); g.addColorStop(1, "#1d335f"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(233,207,122,.06)"; ctx.lineWidth = 1;
+    for (let k = -H; k < W; k += 46) { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + H, H); ctx.stroke(); ctx.beginPath(); ctx.moveTo(k + H, 0); ctx.lineTo(k, H); ctx.stroke(); }
+    const fs = foil(ctx, 0, 0, W, H); foilFrame(ctx, fs);
+    medallion(ctx, W / 2, 168, 62, fs, "丁未", fs);
+    sprig(ctx, W / 2 - 92, 172, -1, "#d9b85c"); sprig(ctx, W / 2 + 92, 172, 1, "#d9b85c");
+    divider(ctx, W / 2, 1110, 220, "#d9b85c");
+  },
+  ivory(ctx) {
+    const W = CARD_W, H = CARD_H;
+    ctx.fillStyle = "#f7f1e3"; ctx.fillRect(0, 0, W, H); grain(ctx, 5, "rgba(120,90,40,.05)");
+    ctx.strokeStyle = "rgba(201,161,61,.18)"; ctx.lineWidth = 1;
+    for (let y = 120; y < H; y += 80) for (let x = 120; x < W; x += 80) { ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.stroke(); }
+    const fs = foil(ctx, 0, 0, W, H); foilFrame(ctx, fs);
+    medallion(ctx, W / 2, 168, 62, fs, "福", fs);
+    sprig(ctx, W / 2 - 92, 172, -1, "#c9a13d"); sprig(ctx, W / 2 + 92, 172, 1, "#c9a13d");
+    divider(ctx, W / 2, 1110, 220, "#c9a13d");
+  },
+  emerald(ctx) {
+    const W = CARD_W, H = CARD_H;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0a3a2d"); g.addColorStop(1, "#11523f"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const fs = foil(ctx, 0, 0, W, 300);
+    const fan = (cx, cy, r, up) => {
+      ctx.strokeStyle = fs; ctx.lineWidth = 2;
+      for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(cx, cy, r - k * 26, up ? Math.PI : 0, up ? 2 * Math.PI : Math.PI); ctx.stroke(); }
+      for (let k = 0; k <= 12; k++) { const a = (up ? Math.PI : 0) + k * Math.PI / 12; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke(); }
+    };
+    fan(W / 2, 250, 150, true);
+    fan(W / 2, 1065, 85, false);
+    ctx.strokeStyle = "rgba(233,207,122,.5)"; ctx.lineWidth = 1.5;
+    [[80, 250], [W - 80, 250]].forEach(([x]) => { for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x + (x < W / 2 ? k * 10 : -k * 10), 120); ctx.lineTo(x + (x < W / 2 ? k * 10 : -k * 10), 1100); ctx.stroke(); } });
+    foilFrame(ctx, foil(ctx, 0, 0, W, H));
+  },
+  wine(ctx) {
+    const W = CARD_W, H = CARD_H;
+    const g = ctx.createRadialGradient(W / 2, H * 0.4, 100, W / 2, H / 2, H * 0.8); g.addColorStop(0, "#8e1f36"); g.addColorStop(1, "#4a0c1a"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    grain(ctx, 9, "rgba(255,255,255,.025)");
+    const band = (x0, y0, x1, y1, w) => { const ang = Math.atan2(y1 - y0, x1 - x0); ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang); const len = Math.hypot(x1 - x0, y1 - y0); ctx.fillStyle = foil(ctx, 0, -w / 2, 0, w / 2, ["#a8781f", "#f6e27a", "#c9a13d", "#fff3c4", "#a8781f"]); ctx.fillRect(0, -w / 2, len, w); ctx.restore(); };
+    band(W - 330, 0, W, 330, 64); band(0, H - 450, 450, H, 64);
+    const bx = W - 175, by = 175;
+    ctx.fillStyle = foil(ctx, bx - 120, by - 80, bx + 120, by + 80);
+    ctx.beginPath(); ctx.ellipse(bx - 70, by - 40, 80, 40, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx + 40, by + 70, 80, 40, -0.6 + Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#8a6416"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(bx - 70, by - 40, 80, 40, -0.6, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(bx + 40, by + 70, 80, 40, -0.6 + Math.PI / 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = foil(ctx, bx - 30, by - 30, bx + 30, by + 30); ctx.beginPath(); ctx.arc(bx, by, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    foilFrame(ctx, foil(ctx, 0, 0, W, H));
+    divider(ctx, W / 2, 1110, 200, "#e0c56a");
+  },
+  marble(ctx) {
+    const W = CARD_W, H = CARD_H;
+    ctx.fillStyle = "#f8f6f3"; ctx.fillRect(0, 0, W, H);
+    const r = seeded(23);
+    const g2 = ctx.createRadialGradient(W * 0.3, H * 0.3, 50, W * 0.3, H * 0.3, 700); g2.addColorStop(0, "rgba(255,255,255,.9)"); g2.addColorStop(1, "rgba(225,222,218,.35)");
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9; i++) {
+      const y0 = r() * H, y1 = r() * H, main = i < 3;
+      ctx.strokeStyle = `rgba(140,140,150,${main ? 0.28 : 0.14})`; ctx.lineWidth = main ? 2.2 : 1;
+      ctx.beginPath(); ctx.moveTo(-40, y0);
+      ctx.bezierCurveTo(W * 0.3, y0 + (r() - 0.5) * 500, W * 0.65, y1 + (r() - 0.5) * 500, W + 40, y1); ctx.stroke();
+      ctx.lineWidth = 0.7; ctx.strokeStyle = "rgba(150,150,160,.12)";
+      ctx.beginPath(); ctx.moveTo(-40, y0 + 14); ctx.bezierCurveTo(W * 0.32, y0 + 40, W * 0.6, y1 - 30, W + 40, y1 + 18); ctx.stroke();
+    }
+    const rg = ["#8e4b57", "#e8b4a0", "#fbe3d6", "#c98a7a", "#7a3d48"];
+    const fs = foil(ctx, 0, 0, W, H, rg); foilFrame(ctx, fs);
+    medallion(ctx, W / 2, 168, 62, fs, "2027", fs);
+    divider(ctx, W / 2, 1110, 220, "#c98a7a");
+  },
+  hanji(ctx) {
+    const W = CARD_W, H = CARD_H;
+    ctx.fillStyle = "#efe3cc"; ctx.fillRect(0, 0, W, H);
+    const r = seeded(41);
+    for (let i = 0; i < 900; i++) { ctx.strokeStyle = `rgba(150,120,80,${0.05 + r() * 0.08})`; ctx.lineWidth = 0.6 + r(); const x = r() * W, y = r() * H, a = r() * Math.PI, l = 8 + r() * 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a) * l / 2 + 4, y + Math.sin(a) * l / 2, x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke(); }
+    dancheongBand(ctx, 70, 46); dancheongBand(ctx, 1095, 46);
+    ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 2; ctx.strokeRect(46, 46, W - 92, H - 92 - 128 + 46);
+    seal(ctx, W - 210, 960, 96, "謹賀新年");
+  }
+};
+
+function drawLuxeText(ctx, th, { to, from, message, limitY }) {
+  const cx = CARD_W / 2;
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = th.accent; ctx.font = `600 28px ${SANS}`;
+  ctx.fillText("H A P P Y   N E W   Y E A R   ·   2 0 2 7", cx, 300);
+  ctx.font = `700 90px ${SERIF}`;
+  const tf = th.foilTitle ? foil(ctx, 0, 330, 0, 500, th.foilTitle) : th.ink;
+  ctx.save(); if (th.titleShadow) { ctx.shadowColor = th.titleShadow; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; }
+  ctx.fillStyle = tf; ctx.fillText("새해 복", cx, 405); ctx.fillText("많이 받으세요", cx, 510); ctx.restore();
+  divider(ctx, cx, 560, 150, th.line);
+  let y = 640;
+  if (to.trim()) { ctx.fillStyle = th.accent; ctx.font = `600 44px ${SERIF}`; ctx.fillText(`${to.trim()}께`, cx, y); y += 64; }
+  let size = 42; ctx.font = `500 ${size}px ${SERIF}`; ctx.fillStyle = th.sub;
+  let lines = wrapLines(ctx, message, 780);
+  while (lines.length * size * 1.6 > limitY - y && size > 30) { size -= 2; ctx.font = `500 ${size}px ${SERIF}`; lines = wrapLines(ctx, message, 780); }
+  lines.forEach((l, i) => ctx.fillText(l, cx, y + size + i * size * 1.6));
+  y += size + lines.length * size * 1.6;
+  const sender = from.trim().replace(/\s*(드림|올림|씀)$/, "");
+  if (sender) { ctx.fillStyle = th.ink; ctx.font = `600 40px ${SERIF}`; ctx.fillText(`${sender} 드림`, cx, Math.min(y + 44, limitY + 40)); }
+}
+
 /* ---------------- 배경 ---------------- */
 const THEMES = {
+  navy: { luxe: true, ink: "#f3e3b0", accent: "#d9b85c", sub: "#ece4d2", line: "#d9b85c", foilTitle: ["#c9a13d", "#fff3c4", "#e9cf7a", "#b8892b"], footerBg: "#0a1428", footerInk: "#e9cf7a" },
+  ivory: { luxe: true, ink: "#6b4e12", accent: "#a8781f", sub: "#3a332c", line: "#c9a13d", foilTitle: ["#8a6416", "#c9a13d", "#7a5a12"], footerBg: "#2b2622", footerInk: "#e9cf7a" },
+  emerald: { luxe: true, ink: "#f3e3b0", accent: "#e0c56a", sub: "#e6f0ea", line: "#e0c56a", foilTitle: ["#c9a13d", "#fff3c4", "#e9cf7a", "#b8892b"], footerBg: "#062a20", footerInk: "#e9cf7a" },
+  wine: { luxe: true, ink: "#f6e2a8", accent: "#e0c56a", sub: "#f8e8ea", line: "#e0c56a", foilTitle: ["#c9a13d", "#fff3c4", "#e9cf7a", "#b8892b"], titleShadow: "rgba(0,0,0,.35)", footerBg: "#33060f", footerInk: "#e9cf7a" },
+  marble: { luxe: true, ink: "#7a3d48", accent: "#b06e6e", sub: "#4a3a3a", line: "#c98a7a", foilTitle: ["#7a3d48", "#c98a7a", "#8e4b57"], footerBg: "#7a3d48", footerInk: "#fbe3d6" },
+  hanji: { luxe: true, ink: "#3a2a1f", accent: "#b3261e", sub: "#3a2a1f", line: "#7a5a3a", footerBg: "#3a2a1f", footerInk: "#f4ead6" },
   rose: { ink: "#a3123f", accent: "#c4471f", sub: "#4a2030", footerBg: "#c2185b", footerInk: "#ffffff", grad: ["#ff4f81", "#b0123e"], stroke: "#ffffff", panel: "rgba(255,255,255,.78)", labelBg: "rgba(255,255,255,.75)" },
   gold: { ink: "#fff1a8", accent: "#ffe28a", sub: "#fff8e8", footerBg: "#4a070b", footerInk: "#ffe28a", grad: ["#fff6c4", "#f2c14e", "#c48a1c"], stroke: "#5a0a0f", panel: "rgba(70,5,10,.55)" },
   crane: { ink: "#173b6b", accent: "#b3261e", sub: "#2a2a2a", footerBg: "#2f6e5e", footerInk: "#ffffff", grad: ["#244f8f", "#0f2e5a"], stroke: "#ffffff", panel: "rgba(255,255,255,.72)", labelBg: "rgba(255,255,255,.7)" },
@@ -309,6 +471,7 @@ const THEMES = {
 
 function drawBackground(ctx, tpl, animal) {
   if (NEW_BG[tpl]) { NEW_BG[tpl](ctx); return; }
+  if (LUXE_BG[tpl]) { LUXE_BG[tpl](ctx); return; }
   const W = CARD_W, H = CARD_H;
   if (tpl === "red") {
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#9e3b30"); g.addColorStop(1, "#5c1d17");
@@ -382,6 +545,7 @@ export async function drawCard(canvas, { tpl = "red", to = "", from = "", messag
 
   const cx = CARD_W / 2;
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  if (th.luxe) { drawLuxeText(ctx, th, { to, from, message, limitY: tpl === "hanji" ? 930 : 1030 }); drawFooter(ctx, th, siteHost); return canvas; }
   const limitY = { red: 760, sunrise: 860, bok: 740, plum: 700, animal: 680, rose: 800, gold: 740, crane: 730, field: 760, lotus: 790, glitter: 780 }[tpl] || 760;
   // 상단 라벨
   ctx.font = `700 34px ${SANS}`;
@@ -418,6 +582,12 @@ export async function drawCard(canvas, { tpl = "red", to = "", from = "", messag
   const sender = from.trim().replace(/\s*(드림|올림|씀)$/, "");
   if (sender) { ctx.fillStyle = th.ink; ctx.font = `700 42px ${SERIF}`; ctx.fillText(`- ${sender} 드림 -`, cx, Math.min(y + 40, limitY + 50)); }
 
+  drawFooter(ctx, th, siteHost);
+  return canvas;
+}
+
+function drawFooter(ctx, th, siteHost) {
+  const cx = CARD_W / 2;
   // 하단 사이트 표시 (공유될 때 '이런 곳이 있네' 효과)
   const fh = 128;
   ctx.fillStyle = th.footerBg; ctx.fillRect(0, CARD_H - fh, CARD_W, fh);
@@ -425,7 +595,6 @@ export async function drawCard(canvas, { tpl = "red", to = "", from = "", messag
   ctx.font = `800 38px ${SANS}`; ctx.fillText(`운세마당 · ${siteHost || "unse.onnuriinfo.com"}`, cx, CARD_H - fh + 44);
   ctx.font = `500 28px ${SANS}`; ctx.fillText("나도 새해 카드 만들기  ·  2027 무료 신년운세", cx, CARD_H - fh + 92);
   ctx.textBaseline = "alphabetic";
-  return canvas;
 }
 
 export function canvasToBlob(canvas, type = "image/jpeg", q = 0.9) {

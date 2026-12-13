@@ -281,3 +281,30 @@ main{zoom:var(--ui-zoom,1)}
 .tpl-chip.active{box-shadow:0 0 0 3px rgba(132,63,53,.25)}
 .tpl-hot{position:absolute;top:2px;left:2px;z-index:1;background:#e53935;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px}
 @media(max-width:600px){.tpl-grid{grid-template-columns:repeat(3,1fr);gap:6px}.tpl-chip b{font-size:14px}.tpl-chip small{display:none}}
+/* ---- 카드 편집: 미리보기 고정 · 크게 보기 · 하단 보내기 ---- */
+.card-canvas-btn{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
+.card-preview-side{text-align:center}
+.card-preview-tip{display:none}
+.mini-btn{display:none}
+.card-sendbar{display:none}
+.share-msg.floating{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:60;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.18);border:1px solid #bfe0c6}
+.card-zoom{position:fixed;inset:0;z-index:100;background:rgba(20,10,8,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.card-zoom img{max-width:100%;max-height:82vh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card-zoom .share-sub{min-width:160px}
+@media(max-width:900px){
+  .card-page{padding-bottom:110px}
+  .card-preview{position:sticky;top:82px;z-index:20;max-width:none;margin:0 -24px 12px;padding:10px 16px;background:rgba(247,243,235,.97);border-bottom:1px solid var(--line);box-shadow:0 6px 16px rgba(60,30,20,.08);display:flex;align-items:center;gap:14px}
+  .card-canvas-btn{width:auto;flex:none}
+  .card-preview .card-canvas{width:auto;height:34vh;max-height:300px;min-height:180px;border-radius:10px;box-shadow:0 6px 18px rgba(60,30,20,.2)}
+  .card-preview.mini .card-canvas{height:110px;min-height:0}
+  .card-preview-side{text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .card-preview-note{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+  .card-preview-tip{display:block;margin:0;font-size:13px;color:var(--muted)}
+  .mini-btn{display:block;border:2px solid #cdbca3;background:#fff;border-radius:10px;min-height:42px;padding:0 12px;font-size:15px;font-weight:700;color:#4a4036;text-align:left}
+  .mini-btn.ghost{background:transparent}
+  .card-sendbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.98);box-shadow:0 -6px 20px rgba(60,30,20,.12)}
+  .card-sendbar .kakao-button{flex:2;min-height:56px;font-size:18px}
+  .card-sendbar .share-sub{flex:1;min-height:56px;font-size:16px}
+  .share-msg.floating{bottom:96px}
+}
+@media(max-width:600px){.card-preview{top:68px;margin:0 -18px 12px}.card-preview .card-canvas{height:30vh}}

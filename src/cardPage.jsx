@@ -50,7 +50,7 @@ function CardView({ state, message }) {
 export function CardPage() {
   const [params] = useSearchParams();
   const initial = useMemo(() => {
-    const tpl = TEMPLATES.some(t => t.id === params.get("t")) ? params.get("t") : "red";
+    const tpl = TEMPLATES.some(t => t.id === params.get("t")) ? params.get("t") : "rose";
     const preset = params.get("m") && presetText(params.get("m")) ? params.get("m") : (params.get("c") ? "" : "elder-0");
     const a = Number(params.get("a"));
     return { tpl, preset, custom: (params.get("c") || "").slice(0, MAX_LEN), to: (params.get("to") || "").slice(0, 20), from: (params.get("from") || "").slice(0, 20), animal: Number.isInteger(a) && a >= 0 && a < 12 ? a : 7 };
@@ -101,7 +101,7 @@ export function CardPage() {
   const currentGroup = MESSAGE_GROUPS.find(g => g.id === group) || MESSAGE_GROUPS[0];
 
   return <main className="wrap subpage card-page">
-    <SectionHeading eyebrow="NEW YEAR GREETING CARD" title="2027 새해 인사 카드 만들기" description="디자인과 인사말을 고르고 이름만 넣으면 끝! 카카오톡으로 바로 보내거나 사진으로 저장할 수 있어요."/>
+    <SectionHeading eyebrow="NEW YEAR GREETING CARD" title="2027 새해 인사 카드 만들기" description="디자인 11종과 인사말을 고르고 이름만 넣으면 끝! 카카오톡으로 바로 보내거나 사진으로 저장할 수 있어요."/>
     <div className="card-layout">
       <div className="card-preview">
         <CardCanvas state={state} message={message} onReady={(c) => { canvasRef.current = c; }}/>
@@ -111,9 +111,13 @@ export function CardPage() {
       <div className="card-controls">
         <section className="card-step">
           <h3><span>1</span>디자인 고르기</h3>
-          <div className="tpl-grid">{TEMPLATES.map(t => <button type="button" key={t.id} className={state.tpl === t.id ? "tpl-chip active" : "tpl-chip"} onClick={() => set("tpl", t.id)} aria-pressed={state.tpl === t.id}>
-            <i className={`tpl-swatch tpl-${t.id}`} aria-hidden="true"/><b>{t.name}</b><small>{t.desc}</small>
-          </button>)}</div>
+          {[["화사한 디자인", TEMPLATES.slice(0, 6)], ["단아한 디자인", TEMPLATES.slice(6)]].map(([label, list]) => <div key={label} className="tpl-group">
+            <p className="tpl-group-label">{label}</p>
+            <div className="tpl-grid">{list.map(t => <button type="button" key={t.id} className={state.tpl === t.id ? "tpl-chip active" : "tpl-chip"} onClick={() => set("tpl", t.id)} aria-pressed={state.tpl === t.id}>
+              {t.hot && <span className="tpl-hot">인기</span>}
+              <img className="tpl-thumb" src={`/share/card/thumb-${t.id}.jpg`} alt="" loading="lazy"/><b>{t.name}</b><small>{t.desc}</small>
+            </button>)}</div>
+          </div>)}
           {state.tpl === "animal" && <div className="card-animal"><p>받는 분의 띠를 골라 주세요</p><AnimalPicker value={state.animal} onChange={(i) => set("animal", i)} label="받는 분 띠"/></div>}
         </section>
 

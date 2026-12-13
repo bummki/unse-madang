@@ -271,3 +271,13 @@ main{zoom:var(--ui-zoom,1)}
 .card-view-cta{max-width:460px;margin:24px auto 0;display:flex;flex-direction:column;gap:10px}
 @media(max-width:900px){.card-layout{grid-template-columns:1fr}.card-preview{position:static;max-width:380px;margin:0 auto}}
 @media(max-width:600px){.tpl-grid{grid-template-columns:repeat(3,1fr)}.name-grid{grid-template-columns:1fr}.card-step{padding:16px 14px}.card-banner{flex-wrap:wrap;padding:16px 18px}.card-banner-go{margin-left:0;width:100%;justify-content:center}.card-banner strong{font-size:18px}.card-arrived h1{font-size:23px}.card-banner-wrap{margin-top:-10px}}
+/* 카드 디자인 고르기 (썸네일) */
+.tpl-group+.tpl-group{margin-top:14px}
+.tpl-group-label{font-size:14px;font-weight:800;color:var(--muted);margin:0 0 8px}
+.tpl-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+.tpl-chip{position:relative;padding:8px 6px 10px}
+.tpl-thumb{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block;background:#eee}
+.tpl-chip b{font-size:16px;margin-top:4px}.tpl-chip small{font-size:13px}
+.tpl-chip.active{box-shadow:0 0 0 3px rgba(132,63,53,.25)}
+.tpl-hot{position:absolute;top:2px;left:2px;z-index:1;background:#e53935;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px}
+@media(max-width:600px){.tpl-grid{grid-template-columns:repeat(3,1fr);gap:6px}.tpl-chip b{font-size:14px}.tpl-chip small{display:none}}

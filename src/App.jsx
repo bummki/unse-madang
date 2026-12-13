@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useNavigate, useLocation as useLocationHook } from "react-router-dom";
 import { ArrowRight, ChevronDown, Menu, X, CalendarDays, BookOpen, ScrollText } from "lucide-react";
 import { createFortune, zodiacAnimals, monthNames, monthlyFortunes, monthRelation, getAnimalMonths, getAgeText, categoryLabels, shareInfo } from "./data/fortune.js";
@@ -110,9 +110,32 @@ function Home() {
         <a href="#fortune-form" className="guide-card"><span className="guide-number">03</span><BookOpen/><h3>나의 종합운세</h3><p>재물·직장·애정·건강·학업·대인관계운과 월별 흐름까지</p><span className="guide-arrow"><ArrowRight size={17}/></span></a>
       </div>
     </section>
+    <div className="wrap"><AdSlot type="display"/></div>
     <section className="wrap home-share"><ShareSection title="새해 인사 대신 운세 한 장 보내기" lead="가족·친구의 띠를 눌러 2027년 운세 카드를 카카오톡으로 보내 보세요. 받는 분도 무료로 자기 운세를 볼 수 있습니다."/></section>
     <section className="quote-band"><div className="wrap quote-inner"><span className="quote-mark">“</span><p>운은 정해진 답이라기보다<br/><strong>오늘을 돌아보고 내일을 준비하는 하나의 관점</strong>입니다.</p><span className="quote-source">運勢馬堂 · 2027</span></div></section>
   </main>;
+}
+
+/* ---- Google AdSense 광고 칸 ---- */
+const AD_CLIENT = "ca-pub-2695727848475573";
+const AD_SLOTS = { display: "3016307779", inarticle: "8053012033" };
+
+function AdSlot({ type = "display", className = "" }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || el.dataset.adPushed) return;
+    el.dataset.adPushed = "1";
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* 광고 차단 등 */ }
+  }, []);
+  const attrs = type === "inarticle"
+    ? { "data-ad-layout": "in-article", "data-ad-format": "fluid" }
+    : { "data-ad-format": "auto", "data-full-width-responsive": "true" };
+  return <aside className={`ad-wrap ${className}`} aria-label="광고">
+    <span className="ad-label">광고</span>
+    <ins ref={ref} className="adsbygoogle" style={{ display: "block", textAlign: type === "inarticle" ? "center" : undefined }}
+      data-ad-client={AD_CLIENT} data-ad-slot={AD_SLOTS[type]} {...attrs}/>
+  </aside>;
 }
 
 function ScoreBar({ label, score }) {
@@ -237,6 +260,8 @@ function ResultPage() {
       </article>
     </div>
 
+    <AdSlot type="inarticle"/>
+
     <section className="category-section">
       <SectionHeading eyebrow="FORTUNE BY CATEGORY" title="분야별 상세 운세" description="여섯 가지 분야로 나누어 올해의 흐름을 자세히 살펴봅니다."/>
       <div className="category-grid">
@@ -246,6 +271,8 @@ function ResultPage() {
         </article>)}
       </div>
     </section>
+
+    <AdSlot type="display"/>
 
     <section className="monthly-result">
       <SectionHeading eyebrow="MONTHLY FLOW" title="나의 월별 운세 흐름"/>
@@ -263,6 +290,8 @@ function ResultPage() {
         </div>)}
       </div>
     </section>
+
+    <AdSlot type="inarticle"/>
 
     <ShareSection initialIndex={f.animalIndex} personal={{ total: f.total }} title="내 운세 결과, 가족에게도 보내 보세요" lead="내 결과는 점수와 함께, 다른 띠를 누르면 가족·친구의 띠 운세 카드가 카카오톡으로 전송됩니다."/>
 
@@ -318,7 +347,7 @@ function ZodiacCard({ a, i, defaultOpen }) {
 function Zodiac() {
   const { hash } = useLocationHook();
   const target = hash ? shareInfo.findIndex(s => `#${s.slug}` === hash) : -1;
-  return <main className="wrap subpage"><SectionHeading eyebrow="TWELVE ZODIAC SIGNS" title="2027년 띠별 운세" description="정미년(丁未年)과 열두 띠의 합·충 관계를 바탕으로 한 해의 흐름을 살펴보세요. 카드를 눌러 분야별·출생연도별 운세를 확인할 수 있습니다."/><div className="zodiac-grid">{zodiacAnimals.map((a,i)=><ZodiacCard key={a.name} a={a} i={i} defaultOpen={i===target}/>)}</div><ShareSection initialIndex={target >= 0 ? target : null}/><p className="zodiac-footnote">띠는 전통적으로 입춘(양력 2월 4일 무렵)을 기준으로 바뀝니다. 1월~2월 초 출생이라면 전년도 띠를 함께 확인해 보세요.</p></main>;
+  return <main className="wrap subpage"><SectionHeading eyebrow="TWELVE ZODIAC SIGNS" title="2027년 띠별 운세" description="정미년(丁未年)과 열두 띠의 합·충 관계를 바탕으로 한 해의 흐름을 살펴보세요. 카드를 눌러 분야별·출생연도별 운세를 확인할 수 있습니다."/><div className="zodiac-grid">{zodiacAnimals.map((a,i)=>[<ZodiacCard key={a.name} a={a} i={i} defaultOpen={i===target}/>, i===5 && <AdSlot key="ad-mid" type="display" className="ad-in-grid"/>])}</div><AdSlot type="inarticle"/><ShareSection initialIndex={target >= 0 ? target : null}/><p className="zodiac-footnote">띠는 전통적으로 입춘(양력 2월 4일 무렵)을 기준으로 바뀝니다. 1월~2월 초 출생이라면 전년도 띠를 함께 확인해 보세요.</p></main>;
 }
 
 function Monthly() {
@@ -347,7 +376,9 @@ function Monthly() {
         <p className="month-tip"><strong>이달의 실천</strong><br/>{m.tip}</p>
       </div>
     </section>
+    <AdSlot type="inarticle"/>
     <div className="month-list">{monthlyFortunes.map((x,i)=><button key={x.month} onClick={()=>{setSelected(i); window.scrollTo({top:0,behavior:"smooth"});}} className={selected===i?"month-list-item active":"month-list-item"}><span>{x.month}월</span><span><b>{x.theme}</b> · {x.overview.split(". ")[0]}.</span><ArrowRight size={16}/></button>)}</div>
+    <AdSlot type="display"/>
   </main>;
 }
 

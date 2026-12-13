@@ -63,3 +63,12 @@
 @media(max-width:600px){.share-section{padding:24px 16px;margin-top:40px}.share-head h2{font-size:23px}.share-head p{font-size:15px}.share-chips{grid-template-columns:repeat(4,1fr);gap:6px}.share-chip{font-size:14px;min-height:66px}.share-body{grid-template-columns:1fr;gap:18px}.share-preview{max-width:300px;margin:0 auto}.share-buttons{max-width:none}.share-title{font-size:18px}}
 @media print{.share-section,.share-buttons{display:none!important}}
 .zodiac-card{scroll-margin-top:96px}.rel-badge.mini{display:table;margin-top:8px}
+/* ---- 광고 칸 ---- */
+.ad-wrap{display:block;margin:44px auto;max-width:1120px;text-align:center}
+.ad-label{display:block;font-size:11px;letter-spacing:.1em;color:#a1988c;margin-bottom:6px;text-align:left}
+.ad-wrap ins.adsbygoogle{min-height:0}
+.ad-wrap:has(ins[data-ad-status="unfilled"]){display:none}
+.ad-in-grid{grid-column:1/-1;margin:0;padding:24px 28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);max-width:none}
+@media(max-width:600px){.ad-wrap{margin:30px auto}.ad-in-grid{padding:18px}}
+@media print{.ad-wrap{display:none!important}}
+.ad-wrap:not(:has(ins[data-ad-status="filled"])) .ad-label{visibility:hidden}

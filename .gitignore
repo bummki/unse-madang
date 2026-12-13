@@ -5,3 +5,4 @@ dist
 .env.local
 .vercel
 _backup_before_content
+public/z

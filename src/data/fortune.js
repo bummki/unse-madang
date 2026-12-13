@@ -562,3 +562,23 @@ export function createFortune({ year, month, day, hour, calendar, gender }) {
     carefulMonths: careful
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* 공유용 정보 (카카오톡 카드 · 링크 미리보기 이미지)                      */
+/* ------------------------------------------------------------------ */
+export const shareInfo = [
+  { slug: "rat", emoji: "🐭", hook: "말 한마디가 복을 가르는 해", badge: "원진 · 관계 조심" },
+  { slug: "ox", emoji: "🐮", hook: "변화가 기회로 바뀌는 해", badge: "충 · 움직임의 해" },
+  { slug: "tiger", emoji: "🐯", hook: "추진력에 불이 붙는 해", badge: "평운 · 무난한 흐름" },
+  { slug: "rabbit", emoji: "🐰", hook: "귀인이 돕고 삼재가 끝나는 해", badge: "삼합 · 날삼재" },
+  { slug: "dragon", emoji: "🐲", hook: "맡은 만큼 크게 자라는 해", badge: "평운 · 실속의 해" },
+  { slug: "snake", emoji: "🐍", hook: "준비한 일이 결실 맺는 해", badge: "방합 · 상승운" },
+  { slug: "horse", emoji: "🐴", hook: "열두 띠 중 협력운 으뜸", badge: "육합 · 귀인운" },
+  { slug: "sheep", emoji: "🐑", hook: "12년 만에 돌아온 나의 해", badge: "본명년 · 날삼재" },
+  { slug: "monkey", emoji: "🐵", hook: "끈기가 결과를 만드는 해", badge: "평운 · 조용한 도움" },
+  { slug: "rooster", emoji: "🐔", hook: "꼼꼼함이 신뢰가 되는 해", badge: "평운 · 완성도의 해" },
+  { slug: "dog", emoji: "🐶", hook: "약속을 지키면 복이 오는 해", badge: "형·파 · 절차 조심" },
+  { slug: "pig", emoji: "🐷", hook: "도움 속에 결실 맺는 해", badge: "삼합 · 날삼재" }
+];
+
+export const slugToIndex = Object.fromEntries(shareInfo.map((s, i) => [s.slug, i]));

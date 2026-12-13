@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Route, Routes, useNavigate, useLocation as useLocationHook } from "react-router-dom";
 import { ArrowRight, ChevronDown, Menu, X, CalendarDays, BookOpen, ScrollText } from "lucide-react";
-import { createFortune, zodiacAnimals, monthNames, monthlyFortunes, monthRelation, getAnimalMonths, getAgeText, categoryLabels } from "./data/fortune.js";
+import { createFortune, zodiacAnimals, monthNames, monthlyFortunes, monthRelation, getAnimalMonths, getAgeText, categoryLabels, shareInfo } from "./data/fortune.js";
+import { buildShare, shareKakao, shareNative, copyLink, canNativeShare, loadKakao } from "./share.js";
 
 const year = 2027;
 
@@ -109,12 +110,68 @@ function Home() {
         <a href="#fortune-form" className="guide-card"><span className="guide-number">03</span><BookOpen/><h3>나의 종합운세</h3><p>재물·직장·애정·건강·학업·대인관계운과 월별 흐름까지</p><span className="guide-arrow"><ArrowRight size={17}/></span></a>
       </div>
     </section>
+    <section className="wrap home-share"><ShareSection title="새해 인사 대신 운세 한 장 보내기" lead="가족·친구의 띠를 눌러 2027년 운세 카드를 카카오톡으로 보내 보세요. 받는 분도 무료로 자기 운세를 볼 수 있습니다."/></section>
     <section className="quote-band"><div className="wrap quote-inner"><span className="quote-mark">“</span><p>운은 정해진 답이라기보다<br/><strong>오늘을 돌아보고 내일을 준비하는 하나의 관점</strong>입니다.</p><span className="quote-source">運勢馬堂 · 2027</span></div></section>
   </main>;
 }
 
 function ScoreBar({ label, score }) {
   return <div className="score-row"><div className="score-label"><span>{label}</span><strong>{score}<small>점</small></strong></div><div className="score-track"><span style={{width:`${score}%`}}/></div></div>;
+}
+
+
+function useShareActions() {
+  const [msg, setMsg] = useState("");
+  useEffect(() => { loadKakao(); }, []);
+  const flash = (t) => { setMsg(t); window.clearTimeout(flash.t); flash.t = window.setTimeout(() => setMsg(""), 4500); };
+  const report = (r) => {
+    if (r === "copied") flash("링크를 복사했어요. 카카오톡 대화창에 길게 눌러 '붙여넣기' 하세요.");
+    else if (r === "failed") flash("복사가 되지 않았어요. 화면 위 주소창의 주소를 직접 복사해 주세요.");
+  };
+  return {
+    msg,
+    kakao: async (d) => report(await shareKakao(d)),
+    native: async (d) => report(await shareNative(d)),
+    copy: async (d) => report((await copyLink(d)) ? "copied" : "failed")
+  };
+}
+
+function ShareButtons({ data, compact }) {
+  const act = useShareActions();
+  return <div className={compact ? "share-buttons compact" : "share-buttons"}>
+    <button type="button" className="kakao-button" onClick={() => act.kakao(data)}><span className="kakao-icon" aria-hidden="true">💬</span>카카오톡으로 보내기</button>
+    {!compact && canNativeShare() && <button type="button" className="share-sub" onClick={() => act.native(data)}>📱 다른 앱으로 보내기</button>}
+    {!compact && <button type="button" className="share-sub" onClick={() => act.copy(data)}>🔗 링크 복사하기</button>}
+    {act.msg && <p className="share-msg" role="status">{act.msg}</p>}
+  </div>;
+}
+
+function ShareSection({ initialIndex = null, personal = null, title = "가족·친구에게 운세 선물하기", lead }) {
+  const [sel, setSel] = useState(initialIndex);
+  const isPersonal = personal && sel === initialIndex;
+  const data = buildShare(sel, isPersonal ? personal : null);
+  const preview = sel === null ? "/share/og/main.jpg" : `/share/kakao/${shareInfo[sel].slug}.jpg`;
+  return <section className="share-section" aria-label="운세 공유하기">
+    <div className="share-head">
+      <span className="eyebrow">SHARE · 카카오톡 공유</span>
+      <h2>{title}</h2>
+      <p>{lead || "보내고 싶은 분의 띠를 누르면, 그 띠의 운세 카드가 카카오톡으로 전송됩니다."}</p>
+    </div>
+    <div className="share-chips" role="group" aria-label="공유할 띠 선택">
+      {shareInfo.map((s, i) => <button type="button" key={s.slug} className={sel === i ? "share-chip active" : "share-chip"} onClick={() => setSel(i)} aria-pressed={sel === i}><span>{s.emoji}</span>{zodiacAnimals[i].name}</button>)}
+    </div>
+    <div className="share-body">
+      <figure className={sel === null ? "share-preview wide" : "share-preview"}>
+        <img src={preview} alt={sel === null ? "운세마당 공유 이미지" : `${zodiacAnimals[sel].name} 운세 공유 이미지`} loading="lazy"/>
+        <figcaption>이렇게 보내져요</figcaption>
+      </figure>
+      <div className="share-side">
+        <p className="share-title">{data.title}</p>
+        <p className="share-text">{data.text}</p>
+        <ShareButtons data={data}/>
+      </div>
+    </div>
+  </section>;
 }
 
 const relationClass = (type) => type === "good" ? "rel-badge good" : type === "caution" ? "rel-badge caution" : type === "self" ? "rel-badge self" : "rel-badge";
@@ -207,6 +264,8 @@ function ResultPage() {
       </div>
     </section>
 
+    <ShareSection initialIndex={f.animalIndex} personal={{ total: f.total }} title="내 운세 결과, 가족에게도 보내 보세요" lead="내 결과는 점수와 함께, 다른 띠를 누르면 가족·친구의 띠 운세 카드가 카카오톡으로 전송됩니다."/>
+
     <section className="advice-section">
       <h2>올해를 위한 조언</h2>
       <ol>
@@ -225,12 +284,13 @@ function ResultPage() {
   </main>;
 }
 
-function ZodiacCard({ a, i }) {
-  const [open, setOpen] = useState(false);
+function ZodiacCard({ a, i, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen);
+  useEffect(() => { if (defaultOpen) setOpen(true); }, [defaultOpen]);
   const months = getAnimalMonths(i);
-  return <article className={open ? "zodiac-card is-open" : "zodiac-card"}>
+  return <article id={shareInfo[i].slug} className={open ? "zodiac-card is-open" : "zodiac-card"}>
     <span className="zodiac-index">{String(i+1).padStart(2,"0")} · {a.branch}</span>
-    <span className="zodiac-seal">{a.hanja}</span>
+    <span className="zodiac-seal">{shareInfo[i].emoji}</span>
     <h2>{a.name}</h2>
     <strong>{a.keyword}</strong>
     <span className={relationClass(a.relation.type) + " mini"}>{a.relation.label}</span>
@@ -249,12 +309,16 @@ function ZodiacCard({ a, i }) {
       <span>행운 요소</span><p>색 {a.lucky.color} · 숫자 {a.lucky.number} · 방향 {a.lucky.direction} · {a.lucky.item}</p>
       <span>출생연도별 운세</span>
       <ul className="age-list">{a.yearsList.filter(y => y <= 2027).map(y => { const { age, text } = getAgeText(y); return <li key={y}><b>{y}년생 <small>(만 {age}세)</small></b>{text}</li>; })}</ul>
+      <Link to="/#fortune-form" className="zodiac-cta">내 생년월일로 자세한 운세 보기 <ArrowRight size={15}/></Link>
     </div>}
+    <ShareButtons data={buildShare(i)} compact/>
   </article>;
 }
 
 function Zodiac() {
-  return <main className="wrap subpage"><SectionHeading eyebrow="TWELVE ZODIAC SIGNS" title="2027년 띠별 운세" description="정미년(丁未年)과 열두 띠의 합·충 관계를 바탕으로 한 해의 흐름을 살펴보세요. 카드를 눌러 분야별·출생연도별 운세를 확인할 수 있습니다."/><div className="zodiac-grid">{zodiacAnimals.map((a,i)=><ZodiacCard key={a.name} a={a} i={i}/>)}</div><p className="zodiac-footnote">띠는 전통적으로 입춘(양력 2월 4일 무렵)을 기준으로 바뀝니다. 1월~2월 초 출생이라면 전년도 띠를 함께 확인해 보세요.</p></main>;
+  const { hash } = useLocationHook();
+  const target = hash ? shareInfo.findIndex(s => `#${s.slug}` === hash) : -1;
+  return <main className="wrap subpage"><SectionHeading eyebrow="TWELVE ZODIAC SIGNS" title="2027년 띠별 운세" description="정미년(丁未年)과 열두 띠의 합·충 관계를 바탕으로 한 해의 흐름을 살펴보세요. 카드를 눌러 분야별·출생연도별 운세를 확인할 수 있습니다."/><div className="zodiac-grid">{zodiacAnimals.map((a,i)=><ZodiacCard key={a.name} a={a} i={i} defaultOpen={i===target}/>)}</div><ShareSection initialIndex={target >= 0 ? target : null}/><p className="zodiac-footnote">띠는 전통적으로 입춘(양력 2월 4일 무렵)을 기준으로 바뀝니다. 1월~2월 초 출생이라면 전년도 띠를 함께 확인해 보세요.</p></main>;
 }
 
 function Monthly() {
